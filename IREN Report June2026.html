@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IREN — 옵션 마이크로스트럭처 & 펀더멘털 리레이팅 리포트</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0c10;
+    --bg-secondary: #0f1318;
+    --bg-card: #141920;
+    --bg-card-hover: #1a2028;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(255,255,255,0.12);
+    --text-primary: #e8ecf0;
+    --text-secondary: #8a9bb0;
+    --text-muted: #4a5568;
+    --accent-blue: #3b82f6;
+    --accent-cyan: #06b6d4;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-amber: #f59e0b;
+    --accent-purple: #8b5cf6;
+    --glow-blue: rgba(59, 130, 246, 0.15);
+    --glow-green: rgba(16, 185, 129, 0.12);
+    --glow-red: rgba(239, 68, 68, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 300;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .report-header {
+    position: relative;
+    padding: 80px 0 60px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .header-glow {
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(59,130,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-content {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  .report-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: var(--accent-blue);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 5px 12px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+  }
+
+  .report-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent-blue);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .report-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+
+  .report-title span {
+    color: var(--accent-blue);
+  }
+
+  .report-subtitle {
+    font-size: 15px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    margin-bottom: 36px;
+    max-width: 620px;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meta-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .meta-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  /* NAV */
+  .toc-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10, 12, 16, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+  }
+
+  .toc-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .toc-inner::-webkit-scrollbar { display: none; }
+
+  .toc-link {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 14px 16px;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .toc-link:hover {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent-blue);
+  }
+
+  /* MAIN LAYOUT */
+  .report-body {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px 100px;
+  }
+
+  /* SECTION */
+  .section {
+    padding: 60px 0 0;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .section:nth-child(1) { animation-delay: 0.1s; }
+  .section:nth-child(2) { animation-delay: 0.2s; }
+  .section:nth-child(3) { animation-delay: 0.3s; }
+  .section:nth-child(4) { animation-delay: 0.4s; }
+  .section:nth-child(5) { animation-delay: 0.5s; }
+  .section:nth-child(6) { animation-delay: 0.6s; }
+  .section:nth-child(7) { animation-delay: 0.7s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-blue);
+    letter-spacing: 0.1em;
+    background: rgba(59,130,246,0.08);
+    border: 1px solid rgba(59,130,246,0.2);
+    padding: 3px 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  /* THESIS BOX */
+  .thesis-box {
+    background: linear-gradient(135deg, rgba(59,130,246,0.06) 0%, rgba(6,182,212,0.04) 100%);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .thesis-box::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--accent-blue), var(--accent-cyan));
+  }
+
+  .thesis-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent-cyan);
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+  }
+
+  .thesis-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .thesis-text strong {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  /* BADGE ROW */
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .badge-blue { background: rgba(59,130,246,0.12); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); }
+  .badge-green { background: rgba(16,185,129,0.1); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
+  .badge-amber { background: rgba(245,158,11,0.1); color: #fcd34d; border: 1px solid rgba(245,158,11,0.25); }
+  .badge-red { background: rgba(239,68,68,0.1); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+  .badge-purple { background: rgba(139,92,246,0.1); color: #a78bfa; border: 1px solid rgba(139,92,246,0.25); }
+
+  /* GEX HEATMAP TABLE */
+  .gex-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  .gex-table th {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 10px 16px;
+    text-align: center;
+    border: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  .gex-table th:first-child { text-align: left; }
+
+  .gex-table td {
+    padding: 9px 16px;
+    text-align: center;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    transition: background 0.15s;
+  }
+
+  .gex-table td:first-child {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+  }
+
+  .gex-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .gex-pos-large { background: rgba(16,185,129,0.25); color: #6ee7b7; }
+  .gex-pos-medium { background: rgba(16,185,129,0.15); color: #86efac; }
+  .gex-pos-small { background: rgba(16,185,129,0.08); color: #a7f3d0; }
+  .gex-neg-large { background: rgba(239,68,68,0.3); color: #fca5a5; }
+  .gex-neg-medium { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .gex-neg-small { background: rgba(239,68,68,0.1); color: #fca5a5; }
+  .gex-neutral { background: transparent; color: var(--text-muted); }
+
+  .strike-current { background: rgba(245,158,11,0.08) !important; }
+  .strike-current td:first-child { color: var(--accent-amber) !important; }
+
+  .strike-pivot td:first-child { color: var(--accent-blue) !important; }
+
+  /* STRIKE LEVEL CARDS */
+  .strike-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .strike-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    transition: all 0.2s;
+  }
+
+  .strike-card:hover {
+    border-color: var(--border-accent);
+    background: var(--bg-card-hover);
+  }
+
+  .strike-price {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .strike-role {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  .strike-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .s-support .strike-price { color: var(--accent-green); }
+  .s-support { border-left: 2px solid var(--accent-green); }
+  .s-support .strike-role { color: var(--accent-green); }
+
+  .s-pivot .strike-price { color: var(--accent-blue); }
+  .s-pivot { border-left: 2px solid var(--accent-blue); }
+  .s-pivot .strike-role { color: var(--accent-blue); }
+
+  .s-wall .strike-price { color: var(--accent-amber); }
+  .s-wall { border-left: 2px solid var(--accent-amber); }
+  .s-wall .strike-role { color: var(--accent-amber); }
+
+  .s-danger .strike-price { color: var(--accent-red); }
+  .s-danger { border-left: 2px solid var(--accent-red); }
+  .s-danger .strike-role { color: var(--accent-red); }
+
+  /* FLOW TABLE */
+  .flow-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    margin-bottom: 20px;
+  }
+
+  .flow-table th {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid var(--border);
+  }
+
+  .flow-table td {
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .flow-table tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+  .flow-table tr:hover td { background: rgba(59,130,246,0.05); }
+
+  .flow-type {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+
+  .flow-block { background: rgba(139,92,246,0.15); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
+  .flow-sweep { background: rgba(245,158,11,0.12); color: #fde68a; border: 1px solid rgba(245,158,11,0.3); }
+
+  .flow-premium { font-weight: 500; color: var(--text-primary); }
+  .flow-otm { color: var(--accent-amber); font-size: 10px; }
+
+  /* SCENARIO CARDS */
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 700px) {
+    .scenario-grid { grid-template-columns: 1fr; }
+    .strike-grid { grid-template-columns: 1fr 1fr; }
+    .header-meta { gap: 20px; }
+  }
+
+  .scenario-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 22px 20px;
+    transition: all 0.25s;
+  }
+
+  .scenario-card:hover { border-color: var(--border-accent); }
+
+  .scenario-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .scenario-headline {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .scenario-steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .scenario-steps li {
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .scenario-steps li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    font-size: 11px;
+  }
+
+  .sc-bull { border-top: 2px solid var(--accent-green); }
+  .sc-bull .scenario-label { color: var(--accent-green); }
+  .sc-base { border-top: 2px solid var(--accent-blue); }
+  .sc-base .scenario-label { color: var(--accent-blue); }
+  .sc-bear { border-top: 2px solid var(--accent-red); }
+  .sc-bear .scenario-label { color: var(--accent-red); }
+
+  /* FRAMEWORK BLOCKS */
+  .framework-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 26px;
+    margin-bottom: 14px;
+    transition: all 0.2s;
+  }
+
+  .framework-block:hover {
+    border-color: var(--border-accent);
+    background: var(--bg-card-hover);
+  }
+
+  .fw-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .fw-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .fw-icon-blue { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.25); }
+  .fw-icon-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.25); }
+  .fw-icon-amber { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25); }
+
+  .fw-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .fw-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .fw-body {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .fw-body strong { color: var(--text-primary); font-weight: 500; }
+
+  /* BULLET LISTS */
+  .report-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .report-bullets li {
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding-left: 18px;
+    position: relative;
+    line-height: 1.7;
+  }
+
+  .report-bullets li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .report-bullets li strong { color: var(--text-primary); font-weight: 500; }
+
+  /* INLINE STAT */
+  .stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    min-width: 130px;
+  }
+
+  .stat-chip-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .stat-chip-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .stat-chip-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* CONCLUSION */
+  .conclusion-box {
+    background: linear-gradient(135deg, rgba(16,185,129,0.06) 0%, rgba(59,130,246,0.04) 100%);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 8px;
+    padding: 32px 36px;
+    margin-top: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .conclusion-box::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--accent-green), var(--accent-blue));
+  }
+
+  .conclusion-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent-green);
+    letter-spacing: 0.15em;
+    margin-bottom: 14px;
+  }
+
+  .conclusion-headline {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  .conclusion-body {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.85;
+  }
+
+  .conclusion-body strong { color: var(--text-primary); font-weight: 500; }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px 60px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+  }
+
+  .disclaimer p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    letter-spacing: 0.04em;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 40px 0;
+  }
+
+  /* INLINE CODE */
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    background: rgba(255,255,255,0.05);
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: var(--accent-cyan);
+  }
+
+  /* LONG TERM TABLE */
+  .lt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .lt-table th {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 10px 16px;
+    text-align: left;
+    border: 1px solid var(--border);
+  }
+
+  .lt-table td {
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+    line-height: 1.6;
+    font-size: 13px;
+  }
+
+  .lt-table tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+
+  .lt-table td strong { color: var(--text-primary); font-weight: 500; }
+
+  /* FLOW INSIGHT BOX */
+  .insight-box {
+    background: rgba(245,158,11,0.05);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+
+  .insight-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent-amber);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .insight-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.75;
+  }
+
+  .insight-text strong { color: var(--text-primary); font-weight: 500; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="report-header">
+  <div class="header-grid-bg"></div>
+  <div class="header-glow"></div>
+  <div class="header-content">
+    <div class="report-tag">RESEARCH REPORT · IREN / Iris Energy</div>
+    <h1 class="report-title">
+      옵션 마이크로스트럭처 &<br>
+      펀더멘털 <span>리레이팅</span> 심층 분석
+    </h1>
+    <p class="report-subtitle">
+      BTC Mining Beta에서 AI Infrastructure Platform으로 — 가격 발견 구간에서의 감마 구조, 스마트머니 플로우, 그리고 2차적 사고 프레임워크
+    </p>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-label">Ticker</span>
+        <span class="meta-value">NASDAQ: IREN</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Report Date</span>
+        <span class="meta-value">2026-06-01</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Current Zone</span>
+        <span class="meta-value">$63 (Negative GEX)</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Key Expiries</span>
+        <span class="meta-value">Jun 5 / 12 / 18</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Pivot Level</span>
+        <span class="meta-value">$65 (Delta Inflection)</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="toc-nav">
+  <div class="toc-inner">
+    <a href="#s1" class="toc-link">01 · 핵심 테제</a>
+    <a href="#s2" class="toc-link">02 · GEX 구조</a>
+    <a href="#s3" class="toc-link">03 · 핵심 스트라이크</a>
+    <a href="#s4" class="toc-link">04 · 플로우 분석</a>
+    <a href="#s5" class="toc-link">05 · 시나리오</a>
+    <a href="#s6" class="toc-link">06 · 투자 프레임워크</a>
+    <a href="#s7" class="toc-link">07 · 결론</a>
+  </div>
+</nav>
+
+<!-- BODY -->
+<main class="report-body">
+
+  <!-- ===== SECTION 1: CORE THESIS ===== -->
+  <section class="section" id="s1">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">핵심 테제 — 가격 발견 구간의 본질</h2>
+    </div>
+
+    <div class="badge-row">
+      <span class="badge badge-blue">AI INFRA RE-RATING</span>
+      <span class="badge badge-purple">GAMMA COMPRESSION</span>
+      <span class="badge badge-amber">PRICE DISCOVERY</span>
+      <span class="badge badge-green">MSFT AI CLOUD</span>
+    </div>
+
+    <div class="thesis-box">
+      <div class="thesis-label">CORE THESIS</div>
+      <p class="thesis-text">
+        현재 IREN은 단순한 기술적 반등 국면이 아니다. <strong>BTC Mining Beta → AI Infrastructure Platform Beta</strong>로의 사업 모델 재분류라는 구조적 내러티브와, 주간 옵션 만기(Weekly Expiry)에 의해 압도적으로 지배되는 단기 가격 메커니즘이 정면 충돌하고 있는 구간이다. 펀더멘털은 분명히 개선되고 있으나, 6월 초 주가는 그 펀더멘털보다 <strong>옵션 딜러의 헤징 플로우</strong>가 결정한다.
+      </p>
+    </div>
+
+    <ul class="report-bullets">
+      <li><strong>NVIDIA DSX 시스템 & Dell Blackwell 조달:</strong> 단순 채굴기업에서 AI 가속 컴퓨팅 인프라 공급자로의 포지셔닝 전환. Forward EBITDA 멀티플 재산정을 정당화한다.</li>
+      <li><strong>Microsoft AI Cloud 계약:</strong> 고정 수익원 확보 → 사업 모델의 캐시플로우 가시성 상승. 시장이 이를 완전히 반영하기 전 단계.</li>
+      <li><strong>전력 희소성 프리미엄:</strong> AI 데이터센터 전력 수요 급증 구조에서 IREN의 저비용 전력 자산(캐나다 수력·호주 재생에너지)이 희소성 모트(Moat)로 재평가.</li>
+      <li><strong>$70 콜월이 진짜 관문:</strong> 시장 컨센서스가 "70달러 목표가"를 제시하는 것이 아니라, 딜러들이 $70 위에 거대한 숏 포지션(콜 매도)을 헤지하고 있어 <em>자동으로 자기실현적 저항선</em>이 되어있는 구조.</li>
+    </ul>
+  </section>
+
+  <!-- ===== SECTION 2: GEX ===== -->
+  <section class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">GEX 구조 분석 — 감마 지형도</h2>
+    </div>
+
+    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:20px; line-height:1.8;">
+      아래 히트맵은 이미지에서 확인된 GEX 데이터를 기반으로 재구성했다. <strong style="color:var(--accent-green)">녹색(양수 GEX)</strong>은 딜러가 Long Gamma 상태로 주가를 안정시키는 구간, <strong style="color:var(--accent-red)">적색(음수 GEX)</strong>은 딜러가 Short Gamma 상태로 변동성을 증폭시키는 구간을 의미한다.
+    </p>
+
+    <table class="gex-table">
+      <thead>
+        <tr>
+          <th>Strike</th>
+          <th>Jun 5 '26</th>
+          <th>Jun 12 '26</th>
+          <th>Jun 18 '26</th>
+          <th>해석</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>$73</td>
+          <td class="gex-pos-small">+$16.3K</td>
+          <td class="gex-neg-medium">−$109.8</td>
+          <td class="gex-neutral">—</td>
+          <td style="font-size:11px; color:var(--text-muted)">상방 희박구간</td>
+        </tr>
+        <tr>
+          <td>$72</td>
+          <td class="gex-pos-small">+$67.2K</td>
+          <td class="gex-pos-medium">+$236.7K</td>
+          <td class="gex-neutral">—</td>
+          <td style="font-size:11px; color:var(--text-muted)">콜월 돌파 확장구간</td>
+        </tr>
+        <tr>
+          <td>$71</td>
+          <td class="gex-pos-medium">+$486.4K</td>
+          <td class="gex-pos-small">+$72.5K</td>
+          <td class="gex-neutral">—</td>
+          <td style="font-size:11px; color:var(--text-secondary)">볼록성 캡처 포지션</td>
+        </tr>
+        <tr>
+          <td><strong>$70</strong></td>
+          <td class="gex-pos-large">+$1.5M</td>
+          <td class="gex-pos-medium">+$193.8K</td>
+          <td class="gex-pos-large">+$1.7M</td>
+          <td style="font-size:11px; color:var(--accent-amber); font-weight:500;">🔑 PRIMARY CALL WALL</td>
+        </tr>
+        <tr>
+          <td>$69</td>
+          <td class="gex-pos-small">+$48.8K</td>
+          <td class="gex-pos-small">+$19.8K</td>
+          <td class="gex-neutral">—</td>
+          <td style="font-size:11px; color:var(--text-muted)">상방 완충구간</td>
+        </tr>
+        <tr>
+          <td>$68</td>
+          <td class="gex-pos-small">+$82.8K</td>
+          <td class="gex-pos-small">+$13.7K</td>
+          <td class="gex-neutral">—</td>
+          <td style="font-size:11px; color:var(--text-muted)">가속 전 완충</td>
+        </tr>
+        <tr>
+          <td>$67</td>
+          <td class="gex-pos-medium">+$421.3K</td>
+          <td class="gex-pos-small">+$85.1K</td>
+          <td class="gex-neutral">—</td>
+          <td style="font-size:11px; color:var(--accent-green); font-weight:500;">감마 가속 시작점</td>
+        </tr>
+        <tr>
+          <td>$66</td>
+          <td class="gex-pos-small">+$66.0K</td>
+          <td class="gex-pos-small">+$27.4K</td>
+          <td class="gex-pos-medium">+$168.7K</td>
+          <td style="font-size:11px; color:var(--text-muted)">중간 완충</td>
+        </tr>
+        <tr class="strike-pivot">
+          <td><strong>$65</strong></td>
+          <td class="gex-neg-medium">−$247.0K</td>
+          <td class="gex-pos-medium">+$268.2K</td>
+          <td class="gex-pos-large">+$1.1M</td>
+          <td style="font-size:11px; color:var(--accent-blue); font-weight:500;">🔵 DELTA PIVOT</td>
+        </tr>
+        <tr>
+          <td>$64</td>
+          <td class="gex-pos-small">+$126.8K</td>
+          <td class="gex-pos-small">+$14.4K</td>
+          <td class="gex-pos-small">+$18.1K</td>
+          <td style="font-size:11px; color:var(--text-muted)">단기 지지</td>
+        </tr>
+        <tr class="strike-current">
+          <td><strong>$63 ◀</strong></td>
+          <td class="gex-neg-small">−$94.6K</td>
+          <td class="gex-pos-small">+$61.7K</td>
+          <td class="gex-pos-small">+$13.3K</td>
+          <td style="font-size:11px; color:var(--accent-amber); font-weight:500;">현재 위치 (압착)</td>
+        </tr>
+        <tr>
+          <td>$62</td>
+          <td class="gex-neg-large">−$654.6K</td>
+          <td class="gex-pos-small">+$15.7K</td>
+          <td class="gex-neg-small">−$60.3K</td>
+          <td style="font-size:11px; color:var(--accent-red); font-weight:500;">⚠ 숏감마 트리거</td>
+        </tr>
+        <tr>
+          <td>$61</td>
+          <td class="gex-pos-small">+$28.4K</td>
+          <td class="gex-pos-small">+$13.8K</td>
+          <td class="gex-pos-small">+$48.6K</td>
+          <td style="font-size:11px; color:var(--text-muted)">단기 완충</td>
+        </tr>
+        <tr>
+          <td><strong>$60</strong></td>
+          <td class="gex-pos-small">+$21.8K</td>
+          <td class="gex-pos-medium">+$65.4K</td>
+          <td class="gex-pos-large">+$1.7M</td>
+          <td style="font-size:11px; color:var(--accent-green); font-weight:500;">1차 하방 지지선</td>
+        </tr>
+        <tr>
+          <td>$59</td>
+          <td class="gex-neg-large">−$1.1M</td>
+          <td class="gex-pos-small">+$19.5K</td>
+          <td class="gex-pos-small">+$15.7K</td>
+          <td style="font-size:11px; color:var(--accent-red); font-weight:500;">60 이탈 시 낙차구간</td>
+        </tr>
+        <tr>
+          <td>$55</td>
+          <td class="gex-neg-medium">−$268.4K</td>
+          <td class="gex-neg-small">−$22.4K</td>
+          <td class="gex-pos-medium">+$164.6K</td>
+          <td style="font-size:11px; color:var(--accent-red);">Bear case 지지</td>
+        </tr>
+        <tr>
+          <td>$54</td>
+          <td class="gex-neg-large" style="background:rgba(245,158,11,0.25); color:#fde68a;">−$2.7M</td>
+          <td class="gex-pos-small">+$3.8K</td>
+          <td class="gex-neg-small">−$11.5K</td>
+          <td style="font-size:11px; color:var(--accent-red); font-weight:500;">최대 하방 감마 포켓</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="insight-box">
+      <div class="insight-label">⚡ GEX 해석 요약</div>
+      <p class="insight-text">
+        현재 가격 $63은 Jun 5 만기 기준 <strong>음수 GEX 포켓</strong> 내에 있다. 딜러가 Short Gamma 상태이므로 주가 하락 시 <em>매도 헤지(델타 손절)가 추가 매도를 유발</em>하는 피드백 루프가 작동한다. $62 이탈 시 −$654.6K의 감마가 활성화되며 비선형적 하락 압력이 발생한다. 반면 <strong>$60 아래로는 Jun 18 만기의 +$1.7M 거대 양수 GEX</strong>가 버티고 있어 구조적 바닥이 형성된다. 상방의 핵심은 $65 — Jun 12·18 기준 <strong>양수 GEX로 전환</strong>되는 피벗 레벨로, 이 구간 돌파 시 딜러의 방향성이 역전된다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: STRIKE LEVELS ===== -->
+  <section class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">핵심 스트라이크 구조 — 가격 지형</h2>
+    </div>
+
+    <div class="strike-grid">
+      <div class="strike-card s-support">
+        <div class="strike-price">$60</div>
+        <div class="strike-role">PRIMARY DOWNSIDE SUPPORT</div>
+        <p class="strike-desc">딜러 Long Gamma 방어선. Jun 18 만기에 +$1.7M GEX 클러스터. $59 이하에는 −$1.1M 감마 공백 존재. 이 레벨의 방어 여부가 매크로 환경을 판단하는 바로미터.</p>
+      </div>
+      <div class="strike-card s-danger">
+        <div class="strike-price">$62</div>
+        <div class="strike-role">SHORT-GAMMA POCKET / STOP-RUN TRIGGER</div>
+        <p class="strike-desc">Jun 5 만기 −$654.6K. 이 레벨 이탈은 딜러 매도 헤지를 유발하는 트리거. 단순 기술적 지지 돌파가 아닌 <em>구조적 가속 신호</em>로 읽어야 한다.</p>
+      </div>
+      <div class="strike-card s-pivot">
+        <div class="strike-price">$65</div>
+        <div class="strike-role">DELTA INFLECTION / DIRECTIONAL PIVOT</div>
+        <p class="strike-desc">방향성 피벗. Jun 5에선 음수이나 Jun 12·18에선 +$268K·+$1.1M으로 전환. $65 위 종가 안착이 딜러 헤징의 방향을 상방으로 전환시키는 임계점.</p>
+      </div>
+      <div class="strike-card s-wall">
+        <div class="strike-price">$67</div>
+        <div class="strike-role">UPSIDE ACCELERATION ZONE</div>
+        <p class="strike-desc">Jun 5 +$421.3K. 65 피벗 돌파 후 딜러 상방 헤지 수요가 가속되는 구간. 65→67 이동이 70 콜월 테스트의 예비 신호.</p>
+      </div>
+      <div class="strike-card s-wall">
+        <div class="strike-price">$70</div>
+        <div class="strike-role">MAJOR CALL WALL / RE-RATING THRESHOLD</div>
+        <p class="strike-desc">Jun 5 +$1.5M, Jun 18 +$1.7M. 이 레벨은 단순 목표주가가 아니라 <em>자기실현적 저항선</em>. $70 위 종가 안착 여부가 AI 인프라주 리레이팅 확정의 핵심 트리거.</p>
+      </div>
+      <div class="strike-card s-pivot">
+        <div class="strike-price">$71–72</div>
+        <div class="strike-role">POST CALL-WALL EXPANSION ZONE</div>
+        <p class="strike-desc">콜월 돌파 후 볼록성(Convexity) 구간. Jun 5 71C OI 3,874계약 기보유. 70달러 돌파 시 딜러 추가 상방 헤지가 가격을 자동으로 끌어올리는 확장 구간.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: FLOW ANALYSIS ===== -->
+  <section class="section" id="s4">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">스마트머니 플로우 분석 — 옵션 거래 내역</h2>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-chip">
+        <span class="stat-chip-label">70C Jun5 OI</span>
+        <span class="stat-chip-value">11,501</span>
+        <span class="stat-chip-sub">최대 OI 스트라이크</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-chip-label">70C Jun5 Vol</span>
+        <span class="stat-chip-value">7,197</span>
+        <span class="stat-chip-sub">당일 거래량</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-chip-label">100C Jun18 OI</span>
+        <span class="stat-chip-value">12,217</span>
+        <span class="stat-chip-sub">중기 최대 OI</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-chip-label">71C Jun5 OI</span>
+        <span class="stat-chip-value">3,874</span>
+        <span class="stat-chip-sub">콜월 직상단 포지션</span>
+      </div>
+    </div>
+
+    <table class="flow-table">
+      <thead>
+        <tr>
+          <th>계약</th>
+          <th>유형</th>
+          <th>내역</th>
+          <th>프리미엄</th>
+          <th>OI</th>
+          <th>의미 해석</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>70C Jun5</code></td>
+          <td><span class="flow-type flow-block">BLOCK</span></td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:11px;">400계약 @ $1.19 Ask</td>
+          <td class="flow-premium">$47.6K</td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--accent-amber);">11,501</td>
+          <td style="font-size:12px; color:var(--text-secondary);">기존 OI 위에 <strong style="color:var(--text-primary)">추가 Ask 매수</strong>. 콜월 돌파 베팅. 딜러 헤지 수요 유발 고의성 강.</td>
+        </tr>
+        <tr>
+          <td><code>71C Jun5</code></td>
+          <td><span class="flow-type flow-block">BLOCK</span></td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:11px;">100계약 @ $1.47 Ask</td>
+          <td class="flow-premium">$14.7K</td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--accent-amber);">3,874</td>
+          <td style="font-size:12px; color:var(--text-secondary);">70 콜월 돌파 후 <strong style="color:var(--text-primary)">볼록성(Convexity) 캡처</strong>. 2차 확장 구간 포지셔닝.</td>
+        </tr>
+        <tr>
+          <td><code>71C Jun5</code></td>
+          <td><span class="flow-type flow-block">BLOCK</span></td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:11px;">99계약 @ $1.16 Ask</td>
+          <td class="flow-premium">$11.5K</td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--accent-amber);">3,874</td>
+          <td style="font-size:12px; color:var(--text-secondary);">동일 스트라이크 반복 진입. OI 동일 → <strong style="color:var(--text-primary)">당일 내 복수 블록</strong>. 의도적 축적.</td>
+        </tr>
+        <tr>
+          <td><code>77C Jun5</code></td>
+          <td><span class="flow-type flow-sweep">SWEEP</span></td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:11px;">290계약 @ $0.57 Ask</td>
+          <td class="flow-premium">$16.5K</td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-muted);">140</td>
+          <td style="font-size:12px; color:var(--text-secondary);"><span class="flow-otm">OTM 로또콜</span>. 현재 약 +22% OTM. 속도 중시 스윕 → 방향성 배팅, 감마 기대 낮음.</td>
+        </tr>
+        <tr>
+          <td><code>78C Jun5</code></td>
+          <td><span class="flow-type flow-sweep">SWEEP</span></td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:11px;">497계약 @ $0.4 Bid</td>
+          <td class="flow-premium">$19.9K</td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-muted);">109</td>
+          <td style="font-size:12px; color:var(--text-secondary);"><strong style="color:var(--accent-red)">Bid 체결</strong> — 매도자 우위. 포지션 정리 또는 콜 매도(프리미엄 수취) 가능성.</td>
+        </tr>
+        <tr>
+          <td><code>100C Jun18</code></td>
+          <td><span class="flow-type flow-sweep">SWEEP</span></td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:11px;">400계약 @ $0.52 Bid</td>
+          <td class="flow-premium">$20.8K</td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--accent-green);">12,217</td>
+          <td style="font-size:12px; color:var(--text-secondary);"><strong style="color:var(--text-primary)">중기 최대 OI</strong>. $100 행사가(+약 59% OTM) 대규모 OI. AI 리레이팅 완성 시나리오 베팅.</td>
+        </tr>
+        <tr>
+          <td><code>105C Nov20</code></td>
+          <td><span class="flow-type flow-block">BLOCK</span></td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:11px;">178계약 @ $9.4 Ask</td>
+          <td class="flow-premium">$167.3K</td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-muted);">119</td>
+          <td style="font-size:12px; color:var(--text-secondary);"><strong style="color:var(--accent-purple)">장기 고행사가 블록</strong>. $167K 프리미엄. 11월 만기 $105 목표 — 연말 대형 리레이팅 확신 포지션.</td>
+        </tr>
+        <tr>
+          <td><code>110C Jul10</code></td>
+          <td><span class="flow-type flow-sweep">SWEEP</span></td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:11px;">104계약 @ $1.001 Bid</td>
+          <td class="flow-premium">$10.4K</td>
+          <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-muted);">0 (신규)</td>
+          <td style="font-size:12px; color:var(--text-secondary);">OI=0, <strong style="color:var(--accent-amber)">신규 포지션 오픈</strong>. 7월 초 $110 목표 스윕. 중기 상방 시나리오 추가.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="insight-box">
+      <div class="insight-label">📊 플로우 종합 해석</div>
+      <p class="insight-text">
+        핵심 플로우는 <strong>70C와 71C에 집중된 Ask 매수 블록</strong>이다. 단순 방향성 베팅이 아닌, 콜월 돌파가 가져오는 딜러 헤지 유발 효과를 노린 <em>감마 스퀴즈 유도 전략</em>으로 읽힌다. 반면 78C Bid 체결은 주의 신호 — 동일 만기 더 높은 행사가에서 프리미엄 수취 포지션이 쌓이고 있다는 의미다. 장기 포지션(105C Nov, 100C Jun18)의 OI 규모는 일부 참여자가 AI 리레이팅 시나리오에 <strong>진지한 자본을 배치하고 있음</strong>을 시사한다. 단, 이들 포지션의 절대 규모($167K)는 기관 기준으로는 여전히 소액이므로 13F 확인 전까지는 단정하기 어렵다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5: SCENARIOS ===== -->
+  <section class="section" id="s5">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title">시나리오 전망 — 6월 만기 구간</h2>
+    </div>
+
+    <div class="scenario-grid">
+      <div class="scenario-card sc-base">
+        <div class="scenario-label">BASE CASE · 확률 50%</div>
+        <div class="scenario-headline">프리미엄 소각 후 재돌파 시도</div>
+        <ul class="scenario-steps">
+          <li>60~65 박스권 내 유동성 점검 지속</li>
+          <li>62 이탈 시도 → 60 방어 → 포지션 클렌징으로 해석</li>
+          <li>65 회복 시도 → 67 테스트</li>
+          <li>70 콜월 재도전, 주간 종가 기준 안착 여부 확인</li>
+        </ul>
+      </div>
+      <div class="scenario-card sc-bull">
+        <div class="scenario-label">BULL CASE · 확률 30%</div>
+        <div class="scenario-headline">감마 스퀴즈 — AI 리레이팅 2차 진입</div>
+        <ul class="scenario-steps">
+          <li>65 거래량 동반 회복 (음봉 3일 이상 없어야)</li>
+          <li>67 감마 가속 — 딜러 상방 델타 헤지 강제</li>
+          <li>70 위 종가 안착 → 콜월 마그넷 효과 발동</li>
+          <li>71~72 확장 → AI 인프라주 구조적 리레이팅 확정</li>
+        </ul>
+      </div>
+      <div class="scenario-card sc-bear">
+        <div class="scenario-label">BEAR CASE · 확률 20%</div>
+        <div class="scenario-headline">숏감마 투매 — 매크로 리스크오프</div>
+        <ul class="scenario-steps">
+          <li>매크로 충격(나스닥/반도체/BTC 동반 약세)</li>
+          <li>60 방어 실패 → 59 음수 GEX(-$1.1M) 작동</li>
+          <li>55까지 단기 가격 공백 발생</li>
+          <li>단, 개별 악재 아닌 매크로 환경이 조건</li>
+        </ul>
+      </div>
+    </div>
+
+    <table class="lt-table" style="margin-top:20px;">
+      <thead>
+        <tr>
+          <th>구간</th>
+          <th>핵심 조건</th>
+          <th>딜러 행동</th>
+          <th>포지션 시사점</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>$63 현재</strong></td>
+          <td>Jun5 음수 GEX 포켓 내 체류</td>
+          <td>변동성 증폭 가능 상태</td>
+          <td>신규 롱 진입 비효율. 관망.</td>
+        </tr>
+        <tr>
+          <td><strong>$62 이탈</strong></td>
+          <td>−$654.6K 감마 활성화</td>
+          <td>강제 매도 헤지 유발</td>
+          <td>손절선 명확화. 60 방어 확인 필요.</td>
+        </tr>
+        <tr>
+          <td><strong>$65 회복</strong></td>
+          <td>Jun12·18 GEX 양전환</td>
+          <td>상방 델타 헤지로 방향 전환</td>
+          <td>추세 롱 진입 트리거. 67 목표.</td>
+        </tr>
+        <tr>
+          <td><strong>$70 안착</strong></td>
+          <td>Jun5+18 +$1.5M·+$1.7M 극복</td>
+          <td>콜월 돌파 → 확장 헤지</td>
+          <td>AI 리레이팅 확정. 71~72 타겟.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== SECTION 6: FRAMEWORK ===== -->
+  <section class="section" id="s6">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2 class="section-title">투자 프레임워크 — 3개 렌즈</h2>
+    </div>
+
+    <div class="framework-block">
+      <div class="fw-header">
+        <div class="fw-icon fw-icon-blue">📋</div>
+        <div>
+          <div class="fw-name">13F FUND FLOW TRACKING</div>
+          <div class="fw-title">기관 자금 플로우 추적 — 리레이팅의 구조적 확인</div>
+        </div>
+      </div>
+      <p class="fw-body">
+        현재 옵션 플로우는 흥미롭지만 그 규모($47.6K, $167.3K)는 대형 기관의 신호로 보기엔 작다. <strong>13F 신고서(분기 기준)에서 확인해야 할 것</strong>은 AI 인프라 섹터에 전문화된 헤지펀드들이 IREN에 신규 포지션을 열었는지 여부다. Coatue, Viking Global, D1 Capital 등이 AI 데이터센터 관련주를 어떻게 재배분하고 있는지가 단기 옵션 플로우보다 훨씬 강력한 리레이팅 신호다. <strong>현재 데이터 기준으로는 기관 축적 여부를 확인할 수 없다</strong> — 이것이 Base Case를 Bull Case보다 높게 설정하는 근거다. 다음 13F 시즌(8월 중순)이 실질적인 기관 포지셔닝 확인 시점.
+      </p>
+    </div>
+
+    <div class="framework-block">
+      <div class="fw-header">
+        <div class="fw-icon fw-icon-amber">💰</div>
+        <div>
+          <div class="fw-name">REVERSE DCF PERSPECTIVE</div>
+          <div class="fw-title">역산 DCF — 현재 주가가 가정하는 성장률</div>
+        </div>
+      </div>
+      <p class="fw-body">
+        $63 현재 주가를 역산하면 시장이 IREN에게 기대하는 것은 <strong>AI 인프라 전환 성공을 일부 반영했지만, 완전한 리레이팅은 아직 배제</strong>한 상태다. BTC 마이닝 사업의 사이클리컬 EBITDA가 아닌, MSFT 계약 같은 <em>고정 수익 AI 컴퓨팅 계약 비중이 전체 매출의 40~50%에 도달</em>할 때 비로소 $100 이상의 주가를 정당화할 수 있다. 105C Nov(OI 119) 보유자들이 그 시나리오에 베팅한 것. 그러나 현재는 전력 자산 가치와 AI 확장 옵션 가치가 섞여 있는 <strong>'가치 불확실성 구간'</strong>이다. 역산 DCF상 $70 리레이팅은 AI 컴퓨팅 매출 비중이 25~30% 이상 달성 가정을 필요로 한다.
+      </p>
+    </div>
+
+    <div class="framework-block">
+      <div class="fw-header">
+        <div class="fw-icon fw-icon-purple">🧠</div>
+        <div>
+          <div class="fw-name">HOWARD MARKS · SECOND-LEVEL THINKING</div>
+          <div class="fw-title">2차적 사고 — 컨센서스와의 차이</div>
+        </div>
+      </div>
+      <p class="fw-body">
+        <strong>1차적 사고:</strong> "IREN은 AI 인프라로 전환 중이니 사야 한다." <br><br>
+        <strong>2차적 사고:</strong> 시장도 이미 이 내러티브를 알고 있다. 주가가 $25에서 $63까지 급등했다는 사실이 그 증거다. 진짜 엣지는 <em>"시장이 얼마나 많이/적게 반영했는가"</em>를 묻는 것이다. 현재 구간에서 더 중요한 질문은 "AI 리레이팅 내러티브가 사실인가"가 아니라 <strong>"$70 콜월을 돌파하지 못할 경우 롱 포지션 보유자들의 손절 물량이 얼마나 되는가"</strong>다. 70C Jun5 OI 11,501계약은 모두 현재 $63 대비 +11% OTM 상태. 만기 소각 시 이들의 실망 매도가 오히려 다음 매수 기회를 만든다 — 이것이 2차적 사고가 도출하는 실전 결론이다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 7: CONCLUSION ===== -->
+  <section class="section" id="s7">
+    <div class="conclusion-box">
+      <div class="conclusion-label">FINAL VERDICT · 07</div>
+      <div class="conclusion-headline">$65 회복이 AI 리레이팅의 관문이다</div>
+      <p class="conclusion-body">
+        단기적으로 $60~65 구간에서 <strong>옵션 프리미엄 소각과 포지션 리셋</strong>이 진행될 확률이 높다. 현재 $63은 Jun 5 만기 음수 GEX 포켓 내에 있어 딜러 헤징이 변동성을 증폭시키는 구조적으로 불리한 위치다.
+        <br><br>
+        핵심 관찰 포인트는 단 하나: <strong>$65 돌파 + 거래량 동반 여부</strong>. 이 조건이 충족될 때 딜러 헤징 방향이 상방으로 전환되고, 70달러 콜월 재테스트가 기계적으로 유발된다.
+        <br><br>
+        <strong>$70 주간 종가 안착</strong>은 단순한 가격 목표 달성이 아니다. AI 인프라 플랫폼으로서 IREN의 Forward EBITDA 멀티플이 BTC 마이너 기준이 아닌 AI 인프라 기업 기준으로 재산정되는 <em>구조적 리레이팅의 시장 선언</em>이다.
+        <br><br>
+        Bear Case($60 이탈)는 개별 악재보다 <strong>나스닥·반도체 섹터의 매크로 리스크오프</strong>가 조건이므로 IREN 단독 모니터링으로는 충분하지 않다. QQQ, SOX 지수와의 동조 여부를 함께 추적해야 한다.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<!-- DISCLAIMER -->
+<footer class="disclaimer">
+  <p>
+    본 리포트는 투자 권유가 아닌 정보 제공 목적으로 작성되었습니다. 옵션 데이터는 제공된 이미지 기준이며 실시간 시장 데이터와 차이가 있을 수 있습니다. GEX 분석 및 시나리오는 단기 마이크로스트럭처를 기반으로 하며 실제 주가 움직임을 보장하지 않습니다. 투자 판단과 그에 따른 손익은 전적으로 투자자 본인의 책임입니다. 13F 데이터, 펀더멘털 수치 등은 공개 자료 기반 추정이며 변경될 수 있습니다.
+    <br>Report generated: 2026-06-01 · IREN (Iris Energy Limited) NASDAQ · For informational purposes only
+  </p>
+</footer>
+
+</body>
+</html>
